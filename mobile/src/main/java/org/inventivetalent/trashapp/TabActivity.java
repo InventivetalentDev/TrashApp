@@ -33,7 +33,9 @@ import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.material.tabs.TabLayout;
-import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
 
 import org.inventivetalent.trashapp.common.Constants;
 import org.inventivetalent.trashapp.common.DbTrashcanQueryTask;
@@ -65,7 +67,6 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 
 	protected static TabActivity instance;
 
-	private FirebaseAnalytics mFirebaseAnalytics;
 	private SharedPreferences sharedPreferences;
 	private boolean           debug;
 
@@ -174,7 +175,6 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 		instance = this;
 
 		sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
 		//		for (Map.Entry<String, ?> entry : sharedPreferences.getAll().entrySet()) {
 		//			System.out.println(entry.getKey() + ": " + entry.getValue() + " (" + entry.getValue().getClass() + ")");
 		//		}
@@ -212,7 +212,7 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 			Log.i("TrashApp", data != null ? data.toString() : "n/a");
 		}
 
-		MobileAds.initialize(this);
+		requestAdConsent();
 
 		appDatabase = Room
 				.databaseBuilder(getApplicationContext(), AppDatabase.class, "trashapp")
@@ -254,6 +254,36 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 		//		RateThisApp.onCreate(this);
 		// If the condition is satisfied, "Rate this app" dialog will be shown
 		//		RateThisApp.showRateDialogIfNeeded(this);
+	}
+
+	/**
+	 * Asks for ad consent where it is required, and starts ads as soon as they are allowed
+	 */
+	private void requestAdConsent() {
+		ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(this);
+		consentInformation.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+				() -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, formError -> {
+					if (formError != null) {
+						Log.w("TabActivity", "Failed to show ad consent form: " + formError.getMessage());
+					}
+					startAdsIfAllowed(consentInformation);
+				}),
+				requestError -> {
+					Log.w("TabActivity", "Failed to update ad consent: " + requestError.getMessage());
+					startAdsIfAllowed(consentInformation);
+				});
+
+		// The user may have already made a choice in an earlier session
+		startAdsIfAllowed(consentInformation);
+	}
+
+	private void startAdsIfAllowed(ConsentInformation consentInformation) {
+		PageViewModel viewModel = ViewModelProviders.of(this).get(PageViewModel.class);
+		if (Boolean.TRUE.equals(viewModel.mAdsAllowed.getValue()) || !consentInformation.canRequestAds()) {
+			return;
+		}
+		MobileAds.initialize(this);
+		viewModel.mAdsAllowed.setValue(true);
 	}
 
 	@Override

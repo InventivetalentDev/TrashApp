@@ -26,7 +26,6 @@ import androidx.preference.PreferenceManager;
 
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
-import com.google.firebase.analytics.FirebaseAnalytics;
 
 import org.inventivetalent.trashapp.R;
 import org.inventivetalent.trashapp.SettingsActivity;
@@ -36,8 +35,6 @@ import org.inventivetalent.trashapp.common.TrashcanUpdater;
 import org.inventivetalent.trashapp.common.Util;
 
 public class CompassFragment extends Fragment {
-
-	private FirebaseAnalytics mFirebaseAnalytics;
 
 	private SharedPreferences sharedPreferences;
 	private boolean           debug;
@@ -83,8 +80,6 @@ public class CompassFragment extends Fragment {
 		//			}
 		//		});
 
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(getActivity());
-
 		Log.i("TrashApp", "CompassFragment onCreate");
 	}
 
@@ -94,8 +89,6 @@ public class CompassFragment extends Fragment {
 
 		// reset center to self location
 		TabActivity.searchCenter = TabActivity.lastKnownLocation;
-
-		mFirebaseAnalytics.setCurrentScreen(getActivity(), "CompassTab", null);
 	}
 
 	@Override
@@ -162,9 +155,16 @@ public class CompassFragment extends Fragment {
 			}
 		});
 
-		// Start loading the ad in the background.
-		AdRequest adRequest = new AdRequest.Builder().build();
-		adView1.loadAd(adRequest);
+		// Start loading the ad in the background, once TabActivity has the user's ad consent.
+		viewModel.mAdsAllowed.observe(getViewLifecycleOwner(), new Observer<Boolean>() {
+			@Override
+			public void onChanged(@Nullable Boolean adsAllowed) {
+				if (Boolean.TRUE.equals(adsAllowed)) {
+					AdRequest adRequest = new AdRequest.Builder().build();
+					adView1.loadAd(adRequest);
+				}
+			}
+		});
 
 		return view;
 	}

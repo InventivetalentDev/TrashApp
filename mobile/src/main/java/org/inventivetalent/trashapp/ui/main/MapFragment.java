@@ -17,7 +17,6 @@ import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 import androidx.preference.PreferenceManager;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.firebase.analytics.FirebaseAnalytics;
 import org.inventivetalent.trashapp.AddActivity;
 import org.inventivetalent.trashapp.R;
 import org.inventivetalent.trashapp.TabActivity;
@@ -65,7 +64,6 @@ public class MapFragment extends Fragment {
 
 	public static MapFragment instance;
 
-	private FirebaseAnalytics mFirebaseAnalytics;
 	private boolean           debug;
 
 	private MapView              mapView;
@@ -107,7 +105,6 @@ public class MapFragment extends Fragment {
 		sharedPreferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
 		debug = Util.getBoolean(sharedPreferences, "enable_debug", false);
 		nightMode = Util.getBoolean(sharedPreferences, "night_mode", false);
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(getActivity());
 	}
 
 	@Override
@@ -447,8 +444,6 @@ public class MapFragment extends Fragment {
 	public void onResume() {
 		mapView.onResume();
 		super.onResume();
-
-		mFirebaseAnalytics.setCurrentScreen(getActivity(), "MapTab", null);
 	}
 
 	@Override

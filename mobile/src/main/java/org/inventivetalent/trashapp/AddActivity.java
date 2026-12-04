@@ -21,7 +21,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.firebase.analytics.FirebaseAnalytics;
 
 import org.inventivetalent.trashapp.common.OsmAndHelper;
 import org.inventivetalent.trashapp.common.OsmBridgeClient;
@@ -51,7 +50,6 @@ public class AddActivity extends AppCompatActivity {
 	private Button btnSubType;
 
 	private OsmAndHelper      osmAndHelper;
-	private FirebaseAnalytics mFirebaseAnalytics;
 	private SharedPreferences sharedPreferences;
 	private boolean           debug;
 
@@ -90,7 +88,6 @@ public class AddActivity extends AppCompatActivity {
 				Util.openPlayStoreForPackage(AddActivity.this, "net.osmand");
 			}
 		});
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
 		sharedPreferences = PreferenceManager.getDefaultSharedPreferences(this);
 		debug = Util.getBoolean(sharedPreferences, "enable_debug", false);
 
@@ -163,12 +160,6 @@ public class AddActivity extends AppCompatActivity {
 
 				// Run the add-task
 				new AddTask().execute(getPendingTrashcans());
-
-				Bundle bundle = new Bundle();
-				bundle.putString("lat", String.valueOf(lat));
-				bundle.putString("lon", String.valueOf(lon));
-				bundle.putString("amenity", amenity);
-				mFirebaseAnalytics.logEvent("add_trashcan", bundle);
 			}
 		});
 	}
@@ -323,9 +314,6 @@ public class AddActivity extends AppCompatActivity {
 
 			// Start another task, this time hopefully with correct authentication
 			new AddTask().execute(getPendingTrashcans());
-
-			mFirebaseAnalytics.setUserProperty("osm_user", client.getOsmUsername());
-			mFirebaseAnalytics.logEvent("osm_auth_success", null);
 		}
 	}
 
@@ -451,22 +439,14 @@ public class AddActivity extends AppCompatActivity {
 		protected void onPostExecute(AddState state) {
 			super.onPostExecute(state);
 
-			Bundle bundle = new Bundle();
-			bundle.putString("lat", String.valueOf(lat));
-			bundle.putString("lon", String.valueOf(lon));
-			bundle.putString("amenity", amenity);
-
 			if (state == AddState.SUCCESS) {
 				closeCurrentDialog();
 				currentDialog = new AlertDialog.Builder(AddActivity.this).setMessage(R.string.trashcan_added).show();
 
-				mFirebaseAnalytics.logEvent("add_trashcan_success", bundle);
 				finish();
 			} else if (state == AddState.FAIL) {
 				closeCurrentDialog();
 				currentDialog = new AlertDialog.Builder(AddActivity.this).setMessage(R.string.trashcan_add_failed).show();
-
-				mFirebaseAnalytics.logEvent("add_trashcan_fail", bundle);
 			}
 		}
 	}
