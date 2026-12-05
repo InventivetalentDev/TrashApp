@@ -11,6 +11,5 @@ gradle.properties
 /debug
 /captures
 .externalNativeBuild
-/gradle/wrapper
 */google-services.json
 crowdin.properties
