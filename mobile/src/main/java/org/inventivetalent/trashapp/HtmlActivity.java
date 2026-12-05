@@ -18,6 +18,7 @@ public class HtmlActivity extends AppCompatActivity {
 		Util.applyTheme(this);
 
 		setContentView(R.layout.activity_html);
+		SystemBarInsets.padContent(this);
 		ActionBar actionBar = getSupportActionBar();
 		if (actionBar != null) {
 			actionBar.setDisplayHomeAsUpEnabled(true);

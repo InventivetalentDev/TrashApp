@@ -25,6 +25,7 @@ public class AboutActivity extends AppCompatActivity {
 		Util.applyTheme(this);
 
 		setContentView(R.layout.activity_about);
+		SystemBarInsets.padContent(this);
 		ActionBar actionBar = getSupportActionBar();
 		if (actionBar != null) {
 			actionBar.setDisplayHomeAsUpEnabled(true);

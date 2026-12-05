@@ -196,6 +196,8 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 		SectionsPagerAdapter sectionsPagerAdapter = new SectionsPagerAdapter(this, getSupportFragmentManager());
 		viewPager = findViewById(R.id.view_pager);
 		viewPager.setAdapter(sectionsPagerAdapter);
+		SystemBarInsets.pad(findViewById(R.id.app_bar), true, false);
+		SystemBarInsets.pad(viewPager, false, true);
 		TabLayout tabs = findViewById(R.id.tabs);
 		tabs.setupWithViewPager(viewPager);
 

@@ -44,6 +44,7 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 		Util.applyTheme(this);
 
 		setContentView(R.layout.settings_activity);
+		SystemBarInsets.padContent(this);
 		getSupportFragmentManager()
 				.beginTransaction()
 				.replace(R.id.settings, new SettingsFragment())

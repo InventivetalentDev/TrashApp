@@ -8,6 +8,7 @@
         tools:context=".TabActivity">
 
     <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/app_bar"
             android:layout_height="wrap_content"
             android:layout_width="match_parent"
             android:theme="@style/AppTheme.AppBarOverlay">
