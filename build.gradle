@@ -29,8 +29,8 @@ allprojects {
 }
 
 ext{
-    appVersionId = "5000714"
-    appVersionName = "0.7.14"
+    appVersionId = "5000715"
+    appVersionName = "0.7.15"
 }
 
 task clean(type: Delete) {
