@@ -25,8 +25,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.sqlite.db.SimpleSQLiteQuery;
 
-import com.google.firebase.analytics.FirebaseAnalytics;
-
 import org.inventivetalent.trashapp.common.db.AppDatabase;
 import org.inventivetalent.trashapp.common.db.TrashcanDao;
 import org.inventivetalent.trashapp.common.db.TrashcanEntity;
@@ -281,8 +279,6 @@ public class Util {
 				break;
 		}
 		context.setTheme(rId);
-
-		FirebaseAnalytics.getInstance(context).setUserProperty("app_theme", themeKey);
 	}
 
 	public static void insertTrashcanResult(final AppDatabase database, List<? extends LatLon> sanitizedElements) {

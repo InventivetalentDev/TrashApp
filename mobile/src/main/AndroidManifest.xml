@@ -27,6 +27,10 @@
         <meta-data
                 android:name="com.google.android.gms.ads.APPLICATION_ID"
                 android:value="ca-app-pub-2604356629473365~4556622372"/>
+        <!-- Off until the user turns on crash reports in the settings -->
+        <meta-data
+                android:name="firebase_crashlytics_collection_enabled"
+                android:value="false"/>
         <meta-data
                 android:name="default-url"
                 android:value="https://trashapp.cc/"/>

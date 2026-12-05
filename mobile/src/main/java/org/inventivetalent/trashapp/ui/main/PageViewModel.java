@@ -14,6 +14,7 @@ public class PageViewModel extends ViewModel {
 	public  MutableLiveData<Location> mLocation   = new MutableLiveData<>();
 	public  MutableLiveData<LatLon>   mClosestCan = new MutableLiveData<>();
 	public  MutableLiveData<Float>    mRotation   = new MutableLiveData<>();
+	public  MutableLiveData<Boolean>  mAdsAllowed = new MutableLiveData<>();
 
 	public void setIndex(int index) {
 		mIndex.setValue(index);

@@ -10,8 +10,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.firebase.analytics.FirebaseAnalytics;
-
 import org.inventivetalent.trashapp.common.Util;
 
 public class AboutActivity extends AppCompatActivity {
@@ -19,8 +17,6 @@ public class AboutActivity extends AppCompatActivity {
 	private TextView versionTextView;
 	private TextView versionCodeTextView;
 	private Button   button;
-
-	private FirebaseAnalytics mFirebaseAnalytics;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -33,8 +29,6 @@ public class AboutActivity extends AppCompatActivity {
 		if (actionBar != null) {
 			actionBar.setDisplayHomeAsUpEnabled(true);
 		}
-
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
 
 		try {
 			PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);

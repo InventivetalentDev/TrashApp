@@ -28,14 +28,14 @@ import androidx.preference.SwitchPreference;
 import androidx.preference.TwoStatePreference;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.UserMessagingPlatform;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.inventivetalent.trashapp.common.Util;
 import org.inventivetalent.trashapp.ui.main.MapFragment;
 
 public class SettingsActivity extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
-
-	private FirebaseAnalytics mFirebaseAnalytics;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -43,12 +43,10 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 
 		Util.applyTheme(this);
 
-		mFirebaseAnalytics = FirebaseAnalytics.getInstance(this);
-
 		setContentView(R.layout.settings_activity);
 		getSupportFragmentManager()
 				.beginTransaction()
-				.replace(R.id.settings, new SettingsFragment(mFirebaseAnalytics))
+				.replace(R.id.settings, new SettingsFragment())
 				.commit();
 		ActionBar actionBar = getSupportActionBar();
 		if (actionBar != null) {
@@ -62,15 +60,6 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 	}
 
 	public static class SettingsFragment extends PreferenceFragmentCompat {
-
-		private FirebaseAnalytics mFirebaseAnalytics;
-
-		public SettingsFragment() {
-		}
-
-		public SettingsFragment(FirebaseAnalytics firebaseAnalytics) {
-			mFirebaseAnalytics = firebaseAnalytics;
-		}
 
 		@Override
 		public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
@@ -165,6 +154,38 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 				});
 			}
 
+			final SwitchPreference crashReportsPreference = findPreference("crash_reports");
+			if (crashReportsPreference != null) {
+				crashReportsPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+					@Override
+					public boolean onPreferenceChange(Preference preference, Object newValue) {
+						boolean enabled = (Boolean) newValue;
+						if (enabled) {
+							// Only send crashes that happen after the user turned this on
+							FirebaseCrashlytics.getInstance().deleteUnsentReports();
+						}
+						// Crashlytics remembers this value across app launches
+						FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled);
+						return true;
+					}
+				});
+			}
+
+			final Preference adPrivacyPreference = findPreference("dummy_ad_privacy");
+			if (adPrivacyPreference != null) {
+				adPrivacyPreference.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
+					@Override
+					public boolean onPreferenceClick(Preference preference) {
+						UserMessagingPlatform.showPrivacyOptionsForm(getActivity(), formError -> {
+							if (formError != null) {
+								Log.w("SettingsActivity", "Failed to show ad privacy options: " + formError.getMessage());
+							}
+						});
+						return true;
+					}
+				});
+			}
+
 			final SwitchPreference nightModePreference = findPreference("night_mode");
 			if (nightModePreference != null) {
 				nightModePreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
@@ -201,6 +222,17 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 						return true;
 					}
 				});
+			}
+		}
+
+		@Override
+		public void onResume() {
+			super.onResume();
+
+			Preference adPrivacyPreference = findPreference("dummy_ad_privacy");
+			if (adPrivacyPreference != null) {
+				adPrivacyPreference.setVisible(UserMessagingPlatform.getConsentInformation(getActivity()).getPrivacyOptionsRequirementStatus()
+						== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED);
 			}
 		}
 
