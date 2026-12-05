@@ -279,7 +279,12 @@ public class TabActivity extends AppCompatActivity implements TrashCanResultHand
 
 	private void startAdsIfAllowed(ConsentInformation consentInformation) {
 		PageViewModel viewModel = ViewModelProviders.of(this).get(PageViewModel.class);
-		if (Boolean.TRUE.equals(viewModel.mAdsAllowed.getValue()) || !consentInformation.canRequestAds()) {
+		// canRequestAds() is also true when the AdMob consent message is missing or misconfigured,
+		// so also require a consent status that Google has actually determined
+		int consentStatus = consentInformation.getConsentStatus();
+		boolean consentDetermined = consentStatus == ConsentInformation.ConsentStatus.OBTAINED
+				|| consentStatus == ConsentInformation.ConsentStatus.NOT_REQUIRED;
+		if (Boolean.TRUE.equals(viewModel.mAdsAllowed.getValue()) || !consentDetermined || !consentInformation.canRequestAds()) {
 			return;
 		}
 		MobileAds.initialize(this);

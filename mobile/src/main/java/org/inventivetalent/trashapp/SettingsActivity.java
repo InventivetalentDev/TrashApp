@@ -159,8 +159,13 @@ public class SettingsActivity extends AppCompatActivity implements PreferenceFra
 				crashReportsPreference.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
 					@Override
 					public boolean onPreferenceChange(Preference preference, Object newValue) {
+						boolean enabled = (Boolean) newValue;
+						if (enabled) {
+							// Only send crashes that happen after the user turned this on
+							FirebaseCrashlytics.getInstance().deleteUnsentReports();
+						}
 						// Crashlytics remembers this value across app launches
-						FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled((Boolean) newValue);
+						FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled);
 						return true;
 					}
 				});
